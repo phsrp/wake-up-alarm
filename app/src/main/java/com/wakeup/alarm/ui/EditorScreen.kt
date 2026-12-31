@@ -37,6 +37,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
@@ -92,6 +93,8 @@ fun EditorScreen(
     var soundUri by remember { mutableStateOf(alarm?.soundUri) }
     var duration by remember { mutableIntStateOf(alarm?.durationMinutes ?: 0) }
     var folderId by remember { mutableStateOf(alarm?.folderId) }
+    var requireMath by remember { mutableStateOf(alarm?.requireMath ?: true) }
+    val mathOffEverywhere = remember { !AppPrefs(context).mathRequired }
 
     val soundPicker = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == Activity.RESULT_OK) {
@@ -186,6 +189,30 @@ fun EditorScreen(
                 }
             }
 
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = MaterialTheme.shapes.extraLarge,
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Solve math to stop", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(
+                            when {
+                                mathOffEverywhere -> "Math is switched off for every alarm in Settings, so this has no effect."
+                                requireMath -> "On: you must solve the math problems."
+                                else -> "Off: you stop this alarm by holding the Stop button for 2 seconds."
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                    }
+                    Switch(checked = requireMath, onCheckedChange = { requireMath = it })
+                }
+            }
+
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SectionLabel("Ring for", null)
                 Row(
@@ -230,6 +257,7 @@ fun EditorScreen(
                         soundUri = soundUri,
                         durationMinutes = duration,
                         label = label.trim(),
+                        requireMath = requireMath,
                     )
                     Toast.makeText(
                         context,
@@ -258,6 +286,9 @@ fun EditorScreen(
                             soundUri = soundUri,
                             durationMinutes = duration,
                             folderId = folderId,
+                            // Saving keeps the alarm's place in the list (position) as it was.
+                            position = alarm?.position ?: 0,
+                            requireMath = requireMath,
                         ),
                     )
                 },

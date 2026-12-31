@@ -148,7 +148,8 @@ class RingActivity : ComponentActivity() {
 private fun RingScreen(prefs: AppPrefs, onSolved: () -> Unit, onNotRinging: () -> Unit) {
     val difficulty: Difficulty = remember { prefs.difficulty }
     val required = remember { prefs.problemCount }
-    val mathRequired = remember { prefs.mathRequired }
+    // Math is skipped if it is off for every alarm (Settings) or for this one alarm (its editor).
+    val mathRequired = remember { prefs.mathRequired && prefs.ringMathRequired }
 
     var now by remember { mutableStateOf(LocalTime.now()) }
     var label by remember { mutableStateOf(prefs.ringingLabel) }

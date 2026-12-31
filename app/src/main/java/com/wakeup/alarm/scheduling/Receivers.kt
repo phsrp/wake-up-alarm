@@ -41,6 +41,7 @@ class AlarmReceiver : BroadcastReceiver() {
             soundUri = intent.getStringExtra(AlarmScheduler.EXTRA_SOUND_URI),
             durationMinutes = intent.getIntExtra(AlarmScheduler.EXTRA_DURATION_MINUTES, 0),
             label = intent.getStringExtra(AlarmScheduler.EXTRA_LABEL),
+            requireMath = intent.getBooleanExtra(AlarmScheduler.EXTRA_REQUIRE_MATH, true),
         )
 
         if (intent.action != AlarmScheduler.ACTION_RING) return

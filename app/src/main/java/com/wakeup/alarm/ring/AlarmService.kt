@@ -32,6 +32,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 
 /**
@@ -59,6 +60,7 @@ class AlarmService : Service() {
     private var testSoundUri: String? = null
     private var testDurationMinutes = 0
     private var testLabel: String? = null
+    private var testRequireMath = true
 
     private val audioAttributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_ALARM)
@@ -103,6 +105,7 @@ class AlarmService : Service() {
             testSoundUri = intent.getStringExtra(EXTRA_SOUND_URI)
             testDurationMinutes = intent.getIntExtra(EXTRA_DURATION_MINUTES, 0)
             testLabel = intent.getStringExtra(EXTRA_LABEL)
+            testRequireMath = intent.getBooleanExtra(EXTRA_REQUIRE_MATH, true)
         }
 
         // startForegroundService() promises a notification within seconds, so always post one first.
@@ -133,7 +136,22 @@ class AlarmService : Service() {
         ringing = true
         currentId = alarmId
         // A fresh ringing starts with a clean count of wrong answers; a restart of the same ringing keeps it.
-        if (prefs.ringingAlarmId != alarmId) prefs.ringFailures = 0
+        if (prefs.ringingAlarmId != alarmId) {
+            prefs.ringFailures = 0
+            // Decided before the ringing screen opens, so it never flashes the wrong way of stopping.
+            prefs.ringMathRequired = if (alarmId == TEST_ALARM_ID) {
+                testRequireMath
+            } else {
+                try {
+                    runBlocking(Dispatchers.IO) {
+                        AppDatabase.get(this@AlarmService).dao().getAlarm(alarmId)?.requireMath ?: true
+                    }
+                } catch (e: Exception) {
+                    Log.w(TAG, "Could not read the math setting for alarm $alarmId, asking for math", e)
+                    true
+                }
+            }
+        }
         prefs.ringingAlarmId = alarmId
 
         val powerManager = getSystemService(PowerManager::class.java)
@@ -303,6 +321,7 @@ class AlarmService : Service() {
         private const val EXTRA_SOUND_URI = "sound_uri"
         private const val EXTRA_DURATION_MINUTES = "duration_minutes"
         private const val EXTRA_LABEL = "label"
+        private const val EXTRA_REQUIRE_MATH = "require_math"
         private const val RELAUNCH_INTERVAL_MS = 2_500L
         private const val WAKE_LOCK_TIMEOUT_MS = 6 * 60 * 60 * 1000L
 
@@ -312,12 +331,14 @@ class AlarmService : Service() {
             soundUri: String? = null,
             durationMinutes: Int = 0,
             label: String? = null,
+            requireMath: Boolean = true,
         ) {
             val intent = Intent(context, AlarmService::class.java)
                 .putExtra(EXTRA_ALARM_ID, alarmId)
                 .putExtra(EXTRA_SOUND_URI, soundUri)
                 .putExtra(EXTRA_DURATION_MINUTES, durationMinutes)
                 .putExtra(EXTRA_LABEL, label)
+                .putExtra(EXTRA_REQUIRE_MATH, requireMath)
             try {
                 ContextCompat.startForegroundService(context, intent)
             } catch (e: Exception) {

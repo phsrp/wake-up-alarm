@@ -43,6 +43,8 @@ data class AlarmEntity(
     val folderId: Long? = null,
     /** Manual order. Alarms that were never moved share 0 and are listed by time. */
     @ColumnInfo(defaultValue = "0") val position: Int = 0,
+    /** When false, this alarm is stopped by holding a button instead of solving math problems. */
+    @ColumnInfo(defaultValue = "1") val requireMath: Boolean = true,
 )
 
 @Entity(tableName = "timers")
@@ -186,9 +188,16 @@ private val MIGRATION_1_2 = object : Migration(1, 2) {
     }
 }
 
+private val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        // Existing alarms keep asking for math.
+        db.execSQL("ALTER TABLE alarms ADD COLUMN requireMath INTEGER NOT NULL DEFAULT 1")
+    }
+}
+
 @Database(
     entities = [AlarmEntity::class, FolderEntity::class, TimerEntity::class],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -204,7 +213,7 @@ abstract class AppDatabase : RoomDatabase() {
                 AppDatabase::class.java,
                 "wakeup.db",
             )
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .build()
                 .also { instance = it }
         }

@@ -50,6 +50,11 @@ class AppPrefs(context: Context) {
         get() = prefs.getBoolean("math_required", true)
         set(value) = prefs.edit().putBoolean("math_required", value).apply()
 
+    /** Whether the alarm that is ringing now asks for math (its own setting; the global switch is separate). */
+    var ringMathRequired: Boolean
+        get() = prefs.getBoolean("ring_math_required", true)
+        set(value) = prefs.edit().putBoolean("ring_math_required", value).apply()
+
     /** Sound used by alarms and timers that have no sound of their own. Null means the phone's default. */
     var defaultSoundUri: String?
         get() = prefs.getString("default_sound_uri", null)

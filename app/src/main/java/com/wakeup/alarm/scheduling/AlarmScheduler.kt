@@ -37,6 +37,7 @@ object AlarmScheduler {
     const val EXTRA_SOUND_URI = "sound_uri"
     const val EXTRA_DURATION_MINUTES = "duration_minutes"
     const val EXTRA_LABEL = "label"
+    const val EXTRA_REQUIRE_MATH = "require_math"
 
     private const val TAG = "AlarmScheduler"
     private const val RESTART_REQUEST_OFFSET = 1_000_000
@@ -93,6 +94,7 @@ object AlarmScheduler {
         soundUri: String? = null,
         durationMinutes: Int = 0,
         label: String = "",
+        requireMath: Boolean = true,
         delayMillis: Long = 10_000,
     ) {
         val at = System.currentTimeMillis() + delayMillis
@@ -100,6 +102,7 @@ object AlarmScheduler {
             putExtra(EXTRA_SOUND_URI, soundUri)
             putExtra(EXTRA_DURATION_MINUTES, durationMinutes)
             putExtra(EXTRA_LABEL, label)
+            putExtra(EXTRA_REQUIRE_MATH, requireMath)
         }
         setClock(context, at, pending)
     }
