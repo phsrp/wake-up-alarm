@@ -12,7 +12,7 @@ It rings until you solve math problems, and there is no snooze.
 
 ## Vibe coded
 
-This app was designed, written and built by Claude (Anthropic) from plain-English instructions. It was made for one phone (a OnePlus running OxygenOS) and tested there, so it may behave differently on other devices.
+This app was designed, written and built by Claude (Anthropic) from plain-English instructions. It was made for my phone (a OnePlus running OxygenOS) and tested there, so it may behave differently on other devices.
 
 ## What it does
 
